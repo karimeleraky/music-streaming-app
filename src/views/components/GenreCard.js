@@ -1,9 +1,10 @@
 import { Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { theme } from '../../utils/theme';
 
-export default function GenreCard({ name, color, onPress }) {
+export default function GenreCard({ name, color, selected, onPress }) {
   return (
     <TouchableOpacity
-      style={[styles.card, { backgroundColor: color }]}
+      style={[styles.pill, { backgroundColor: color }, selected && styles.pillSelected]}
       onPress={onPress}
     >
       <Text style={styles.name}>{name}</Text>
@@ -12,17 +13,20 @@ export default function GenreCard({ name, color, onPress }) {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    flex: 1,
-    height: 80,
-    borderRadius: 14,
-    padding: 12,
-    margin: 6,
-    justifyContent: 'flex-end',
+  pill: {
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    borderRadius: 24,
+    marginRight: 10,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  pillSelected: {
+    borderColor: theme.text,
   },
   name: {
     color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: 15,
+    fontWeight: '600',
   },
 });

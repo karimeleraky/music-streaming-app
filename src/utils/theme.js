@@ -8,4 +8,7 @@ export const theme = {
   accent: '#6C4DFF',       // selected items, buttons
   onAccent: '#FFFFFF',     // text on top of the accent color
   border: '#E4DCCF',
+  tabBar: '#1F1B2E',       // floating tab bar background
+  tabActive: '#B7A6FF',    // selected tab icon and label
+  tabInactive: '#8F89A3',  // other tabs
 };

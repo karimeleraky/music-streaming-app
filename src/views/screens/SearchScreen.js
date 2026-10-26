@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet } from 'react-native';
-import SongItem from '../components/SongItem';
+import SongCard from '../components/SongCard';
 import GenreCard from '../components/GenreCard';
+import { SONGS } from '../../utils/mockData';
 import { theme } from '../../utils/theme';
 
-const FILTERS = ['All', 'Songs', 'Artists', 'Albums'];
+const TYPES = ['All', 'Songs', 'Artists', 'Albums'];
 
 // TEMPORARY data. Later it will come from the repository / ViewModel.
 const GENRES = [
@@ -18,29 +19,35 @@ const GENRES = [
   { name: 'Chill', color: '#B5479E' },
 ];
 
-const SONGS = [
-  { id: '1', title: 'Velvet Morning', artist: 'Jaylen Rose', artwork: 'https://picsum.photos/seed/1/200', duration: 205 },
-  { id: '2', title: 'Neon Streets', artist: 'Luna Vale', artwork: 'https://picsum.photos/seed/2/200', duration: 188 },
-  { id: '3', title: 'Paper Planes', artist: 'The Circuit', artwork: 'https://picsum.photos/seed/3/200', duration: 240 },
-  { id: '4', title: 'Slow Tides', artist: 'Mira Sol', artwork: 'https://picsum.photos/seed/4/200', duration: 172 },
-  { id: '5', title: 'Golden Hour', artist: 'Jaylen Rose', artwork: 'https://picsum.photos/seed/5/200', duration: 219 },
-];
+// TEMPORARY filtering inside the screen, it will move to the ViewModel
+function matchesQuery(song, type, text) {
+  if (text === '') return true;
+  const title = song.title.toLowerCase().includes(text);
+  const artist = song.artist.toLowerCase().includes(text);
+  const album = song.album.toLowerCase().includes(text);
+  if (type === 'Songs') return title;
+  if (type === 'Artists') return artist;
+  if (type === 'Albums') return album;
+  return title || artist || album;
+}
 
-export default function SearchScreen() {
+export default function SearchScreen({ navigation }) {
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState('All');
+  const [type, setType] = useState('All');
+  const [selectedGenre, setSelectedGenre] = useState(null);
 
-  // TEMPORARY filtering inside the screen, it will move to the ViewModel
   const text = query.trim().toLowerCase();
   const results = SONGS.filter(
     (song) =>
-      song.title.toLowerCase().includes(text) ||
-      song.artist.toLowerCase().includes(text)
+      matchesQuery(song, type, text) &&
+      (selectedGenre === null || song.genre === selectedGenre)
   );
+
+  const heading = text !== '' ? 'Results' : selectedGenre ?? 'Trending now';
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Search</Text>
+      <Text style={styles.title}>Find music</Text>
       <TextInput
         style={styles.input}
         placeholder="Songs, artists, albums"
@@ -50,38 +57,50 @@ export default function SearchScreen() {
       />
 
       <View style={styles.chipsRow}>
-        {FILTERS.map((name) => (
+        {TYPES.map((name) => (
           <TouchableOpacity
             key={name}
-            style={[styles.chip, selected === name && styles.chipSelected]}
-            onPress={() => setSelected(name)}
+            style={[styles.chip, type === name && styles.chipSelected]}
+            onPress={() => setType(name)}
           >
-            <Text style={[styles.chipText, selected === name && styles.chipTextSelected]}>
+            <Text style={[styles.chipText, type === name && styles.chipTextSelected]}>
               {name}
             </Text>
           </TouchableOpacity>
         ))}
       </View>
 
-      {text === '' ? (
-        <>
-          <Text style={styles.sectionTitle}>Browse by genre</Text>
-          <FlatList
-            data={GENRES}
-            keyExtractor={(genre) => genre.name}
-            numColumns={2}
-            renderItem={({ item }) => <GenreCard name={item.name} color={item.color} />}
+      <Text style={styles.sectionTitle}>Genres</Text>
+      <FlatList
+        data={GENRES}
+        keyExtractor={(genre) => genre.name}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.genreList}
+        renderItem={({ item }) => (
+          <GenreCard
+            name={item.name}
+            color={item.color}
+            selected={selectedGenre === item.name}
+            onPress={() => setSelectedGenre(selectedGenre === item.name ? null : item.name)}
           />
-        </>
-      ) : (
-        <FlatList
-          data={results}
-          keyExtractor={(song) => song.id}
-          renderItem={({ item }) => <SongItem song={item} />}
-          style={styles.list}
-          ListEmptyComponent={<Text style={styles.empty}>No results for "{query}"</Text>}
-        />
-      )}
+        )}
+      />
+
+      <Text style={styles.sectionTitle}>{heading}</Text>
+      <FlatList
+        data={results}
+        keyExtractor={(song) => song.id}
+        numColumns={2}
+        columnWrapperStyle={styles.gridRow}
+        renderItem={({ item }) => (
+          <SongCard
+            song={item}
+            onPress={() => navigation.navigate('Artist', { artistName: item.artist })}
+          />
+        )}
+        ListEmptyComponent={<Text style={styles.empty}>No songs found</Text>}
+      />
     </View>
   );
 }
@@ -134,10 +153,15 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     marginTop: 20,
-    marginBottom: 8,
+    marginBottom: 10,
   },
-  list: {
-    marginTop: 16,
+  genreList: {
+    flexGrow: 0,
+    flexShrink: 0,
+    height: 52,
+  },
+  gridRow: {
+    justifyContent: 'space-between',
   },
   empty: {
     color: theme.textMuted,

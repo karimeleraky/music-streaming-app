@@ -1,0 +1,21 @@
+import { createPlaylist } from '../models/Playlist';
+
+// TEMPORARY: playlists live in memory only. In Phase 2 this file will read/write
+// local storage instead, and the ViewModel and screen will not need to change.
+let playlists = [
+  { id: '1', name: 'Gym', songCount: 12, cover: 'https://picsum.photos/seed/gym/300' },
+  { id: '2', name: 'Road Trip', songCount: 8, cover: 'https://picsum.photos/seed/road/300' },
+  { id: '3', name: 'Chill', songCount: 1, cover: 'https://picsum.photos/seed/chill/300' },
+];
+
+export const PlaylistRepository = {
+  getAll() {
+    return [...playlists];
+  },
+
+  add(name) {
+    const playlist = createPlaylist(name);
+    playlists = [playlist, ...playlists];
+    return playlist;
+  },
+};

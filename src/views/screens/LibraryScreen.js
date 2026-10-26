@@ -1,66 +1,24 @@
-import { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, FlatList, Modal, StyleSheet } from 'react-native';
 import PlaylistCard, { NewPlaylistCard } from '../components/PlaylistCard';
+import useLibraryViewModel from '../../viewmodels/useLibraryViewModel';
 import { theme } from '../../utils/theme';
 
-const SORTS = ['Recent', 'A-Z'];
-
-// TEMPORARY data. Later it will come from the repository (local storage).
-const INITIAL_PLAYLISTS = [
-  { id: '1', name: 'Gym', songCount: 12, cover: 'https://picsum.photos/seed/gym/300' },
-  { id: '2', name: 'Road Trip', songCount: 8, cover: 'https://picsum.photos/seed/road/300' },
-  { id: '3', name: 'Chill', songCount: 1, cover: 'https://picsum.photos/seed/chill/300' },
-];
-
 export default function LibraryScreen() {
-  const [playlists, setPlaylists] = useState(INITIAL_PLAYLISTS);
-  const [sort, setSort] = useState('Recent');
-  const [sheetVisible, setSheetVisible] = useState(false);
-  const [name, setName] = useState('');
-  const [error, setError] = useState('');
-
-  const sorted =
-    sort === 'A-Z'
-      ? [...playlists].sort((a, b) => a.name.localeCompare(b.name))
-      : playlists;
+  const {
+    sorts, sort, setSort, playlists,
+    sheetVisible, openSheet, closeSheet,
+    name, changeName, error, createPlaylist,
+  } = useLibraryViewModel();
 
   // The first grid item is always the "New playlist" card
-  const gridData = [{ id: 'new', isNew: true }, ...sorted];
-
-  function closeSheet() {
-    setSheetVisible(false);
-    setName('');
-    setError('');
-  }
-
-  // TEMPORARY: validation inside the screen, it will move to the ViewModel
-  function createPlaylist() {
-    const trimmed = name.trim();
-    if (trimmed === '') {
-      setError('Playlist name is required');
-      return;
-    }
-    const exists = playlists.some((p) => p.name.toLowerCase() === trimmed.toLowerCase());
-    if (exists) {
-      setError('A playlist with this name already exists');
-      return;
-    }
-    const newPlaylist = {
-      id: String(Date.now()),
-      name: trimmed,
-      songCount: 0,
-      cover: `https://picsum.photos/seed/${trimmed}/300`,
-    };
-    setPlaylists([newPlaylist, ...playlists]);
-    closeSheet();
-  }
+  const gridData = [{ id: 'new', isNew: true }, ...playlists];
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>My Playlists</Text>
 
       <View style={styles.chipsRow}>
-        {SORTS.map((option) => (
+        {sorts.map((option) => (
           <TouchableOpacity
             key={option}
             style={[styles.chip, sort === option && styles.chipSelected]}
@@ -81,7 +39,7 @@ export default function LibraryScreen() {
         style={styles.list}
         renderItem={({ item }) =>
           item.isNew ? (
-            <NewPlaylistCard onPress={() => setSheetVisible(true)} />
+            <NewPlaylistCard onPress={openSheet} />
           ) : (
             <PlaylistCard playlist={item} />
           )
@@ -97,10 +55,7 @@ export default function LibraryScreen() {
               placeholder="Playlist name"
               placeholderTextColor={theme.textMuted}
               value={name}
-              onChangeText={(value) => {
-                setName(value);
-                setError('');
-              }}
+              onChangeText={changeName}
               autoFocus
             />
             {error !== '' && <Text style={styles.error}>{error}</Text>}

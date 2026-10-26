@@ -1,31 +1,15 @@
-import { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import SongItem from '../components/SongItem';
-import { SONGS, ARTISTS } from '../../utils/mockData';
+import useArtistViewModel from '../../viewmodels/useArtistViewModel';
 import { theme } from '../../utils/theme';
-
-const TABS = ['Songs', 'Albums', 'About'];
-
-// 12400 -> "12.4K"
-function formatFollowers(count) {
-  return count >= 1000 ? `${(count / 1000).toFixed(1)}K` : String(count);
-}
 
 export default function ArtistScreen({ route, navigation }) {
   const { artistName } = route.params;
-  const artist = ARTISTS[artistName] ?? {
-    followers: 0,
-    image: 'https://picsum.photos/seed/unknown/400',
-    bio: 'No information about this artist yet.',
-    albums: [],
-  };
-  const songs = SONGS.filter((song) => song.artist === artistName);
-
-  const [tab, setTab] = useState('Songs');
-  const [following, setFollowing] = useState(false);
-
-  const followers = artist.followers + (following ? 1 : 0);
+  const {
+    artist, songs, tabs, tab, setTab,
+    following, toggleFollow, followersText,
+  } = useArtistViewModel(artistName);
 
   return (
     <View style={styles.container}>
@@ -36,12 +20,12 @@ export default function ArtistScreen({ route, navigation }) {
       <ScrollView contentContainerStyle={styles.content}>
         <Image source={{ uri: artist.image }} style={styles.avatar} />
         <Text style={styles.name}>{artistName}</Text>
-        <Text style={styles.followers}>{formatFollowers(followers)} followers</Text>
+        <Text style={styles.followers}>{followersText} followers</Text>
 
         <View style={styles.actions}>
           <TouchableOpacity
             style={[styles.followButton, following && styles.followButtonOn]}
-            onPress={() => setFollowing(!following)}
+            onPress={toggleFollow}
           >
             <Text style={[styles.followText, following && styles.followTextOn]}>
               {following ? 'Following' : 'Follow'}
@@ -53,7 +37,7 @@ export default function ArtistScreen({ route, navigation }) {
         </View>
 
         <View style={styles.tabsRow}>
-          {TABS.map((name) => (
+          {tabs.map((name) => (
             <TouchableOpacity key={name} style={styles.tab} onPress={() => setTab(name)}>
               <Text style={[styles.tabText, tab === name && styles.tabTextActive]}>{name}</Text>
               {tab === name && <View style={styles.tabLine} />}

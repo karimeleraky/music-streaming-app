@@ -43,3 +43,14 @@ export const ARTISTS = {
     ],
   },
 };
+
+export const GENRES = [
+  { name: 'Pop', color: '#E5446D' },
+  { name: 'Rock', color: '#F08A24' },
+  { name: 'Hip-Hop', color: '#D4A017' },
+  { name: 'Electronic', color: '#2BAE66' },
+  { name: 'Jazz', color: '#1B9AAA' },
+  { name: 'Classical', color: '#3D6FE0' },
+  { name: 'Oriental', color: '#6C4DFF' },
+  { name: 'Chill', color: '#B5479E' },
+];

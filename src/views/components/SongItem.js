@@ -1,4 +1,5 @@
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { theme } from '../../utils/theme';
 
 // Turns seconds (e.g. 205) into text like "3:25"
 function formatDuration(seconds) {
@@ -29,25 +30,25 @@ const styles = StyleSheet.create({
   art: {
     width: 52,
     height: 52,
-    borderRadius: 6,
-    backgroundColor: '#2a2a2a',
+    borderRadius: 10,
+    backgroundColor: theme.surface,
   },
   info: {
     flex: 1,
     marginHorizontal: 12,
   },
   title: {
-    color: '#fff',
+    color: theme.text,
     fontSize: 16,
     fontWeight: '600',
   },
   artist: {
-    color: '#aaa',
+    color: theme.textSecondary,
     fontSize: 14,
     marginTop: 2,
   },
   duration: {
-    color: '#888',
+    color: theme.textMuted,
     fontSize: 13,
   },
 });

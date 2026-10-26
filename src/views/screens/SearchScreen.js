@@ -1,10 +1,23 @@
 import { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet } from 'react-native';
 import SongItem from '../components/SongItem';
+import GenreCard from '../components/GenreCard';
+import { theme } from '../../utils/theme';
 
 const FILTERS = ['All', 'Songs', 'Artists', 'Albums'];
 
-// TEMPORARY data just to see the list. Later it will come from SongRepository.
+// TEMPORARY data. Later it will come from the repository / ViewModel.
+const GENRES = [
+  { name: 'Pop', color: '#E5446D' },
+  { name: 'Rock', color: '#F08A24' },
+  { name: 'Hip-Hop', color: '#D4A017' },
+  { name: 'Electronic', color: '#2BAE66' },
+  { name: 'Jazz', color: '#1B9AAA' },
+  { name: 'Classical', color: '#3D6FE0' },
+  { name: 'Oriental', color: '#6C4DFF' },
+  { name: 'Chill', color: '#B5479E' },
+];
+
 const SONGS = [
   { id: '1', title: 'Velvet Morning', artist: 'Jaylen Rose', artwork: 'https://picsum.photos/seed/1/200', duration: 205 },
   { id: '2', title: 'Neon Streets', artist: 'Luna Vale', artwork: 'https://picsum.photos/seed/2/200', duration: 188 },
@@ -14,7 +27,16 @@ const SONGS = [
 ];
 
 export default function SearchScreen() {
+  const [query, setQuery] = useState('');
   const [selected, setSelected] = useState('All');
+
+  // TEMPORARY filtering inside the screen, it will move to the ViewModel
+  const text = query.trim().toLowerCase();
+  const results = SONGS.filter(
+    (song) =>
+      song.title.toLowerCase().includes(text) ||
+      song.artist.toLowerCase().includes(text)
+  );
 
   return (
     <View style={styles.container}>
@@ -22,7 +44,9 @@ export default function SearchScreen() {
       <TextInput
         style={styles.input}
         placeholder="Songs, artists, albums"
-        placeholderTextColor="#888"
+        placeholderTextColor={theme.textMuted}
+        value={query}
+        onChangeText={setQuery}
       />
 
       <View style={styles.chipsRow}>
@@ -39,12 +63,25 @@ export default function SearchScreen() {
         ))}
       </View>
 
-      <FlatList
-        data={SONGS}
-        keyExtractor={(song) => song.id}
-        renderItem={({ item }) => <SongItem song={item} />}
-        style={styles.list}
-      />
+      {text === '' ? (
+        <>
+          <Text style={styles.sectionTitle}>Browse by genre</Text>
+          <FlatList
+            data={GENRES}
+            keyExtractor={(genre) => genre.name}
+            numColumns={2}
+            renderItem={({ item }) => <GenreCard name={item.name} color={item.color} />}
+          />
+        </>
+      ) : (
+        <FlatList
+          data={results}
+          keyExtractor={(song) => song.id}
+          renderItem={({ item }) => <SongItem song={item} />}
+          style={styles.list}
+          ListEmptyComponent={<Text style={styles.empty}>No results for "{query}"</Text>}
+        />
+      )}
     </View>
   );
 }
@@ -52,22 +89,22 @@ export default function SearchScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121212',
+    backgroundColor: theme.background,
     paddingTop: 60,
     paddingHorizontal: 16,
   },
   title: {
-    color: '#fff',
+    color: theme.text,
     fontSize: 28,
     fontWeight: 'bold',
     marginBottom: 16,
   },
   input: {
-    backgroundColor: '#2a2a2a',
-    color: '#fff',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    backgroundColor: theme.surface,
+    color: theme.text,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     fontSize: 16,
   },
   chipsRow: {
@@ -75,24 +112,37 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   chip: {
-    backgroundColor: '#2a2a2a',
+    backgroundColor: theme.surface,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
     marginRight: 8,
   },
   chipSelected: {
-    backgroundColor: '#8b5cf6',
+    backgroundColor: theme.accent,
   },
   chipText: {
-    color: '#ddd',
+    color: theme.textSecondary,
     fontSize: 14,
   },
   chipTextSelected: {
-    color: '#fff',
+    color: theme.onAccent,
     fontWeight: '600',
+  },
+  sectionTitle: {
+    color: theme.text,
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginTop: 20,
+    marginBottom: 8,
   },
   list: {
     marginTop: 16,
+  },
+  empty: {
+    color: theme.textMuted,
+    textAlign: 'center',
+    marginTop: 32,
+    fontSize: 16,
   },
 });

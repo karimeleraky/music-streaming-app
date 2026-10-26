@@ -1,7 +1,17 @@
 import { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet } from 'react-native';
+import SongItem from '../components/SongItem';
 
 const FILTERS = ['All', 'Songs', 'Artists', 'Albums'];
+
+// TEMPORARY data just to see the list. Later it will come from SongRepository.
+const SONGS = [
+  { id: '1', title: 'Velvet Morning', artist: 'Jaylen Rose', artwork: 'https://picsum.photos/seed/1/200', duration: 205 },
+  { id: '2', title: 'Neon Streets', artist: 'Luna Vale', artwork: 'https://picsum.photos/seed/2/200', duration: 188 },
+  { id: '3', title: 'Paper Planes', artist: 'The Circuit', artwork: 'https://picsum.photos/seed/3/200', duration: 240 },
+  { id: '4', title: 'Slow Tides', artist: 'Mira Sol', artwork: 'https://picsum.photos/seed/4/200', duration: 172 },
+  { id: '5', title: 'Golden Hour', artist: 'Jaylen Rose', artwork: 'https://picsum.photos/seed/5/200', duration: 219 },
+];
 
 export default function SearchScreen() {
   const [selected, setSelected] = useState('All');
@@ -28,6 +38,13 @@ export default function SearchScreen() {
           </TouchableOpacity>
         ))}
       </View>
+
+      <FlatList
+        data={SONGS}
+        keyExtractor={(song) => song.id}
+        renderItem={({ item }) => <SongItem song={item} />}
+        style={styles.list}
+      />
     </View>
   );
 }
@@ -74,5 +91,8 @@ const styles = StyleSheet.create({
   chipTextSelected: {
     color: '#fff',
     fontWeight: '600',
+  },
+  list: {
+    marginTop: 16,
   },
 });

@@ -8,6 +8,7 @@ export default function LibraryScreen() {
     sorts, sort, setSort, playlists,
     sheetVisible, openSheet, closeSheet,
     name, changeName, error, createPlaylist,
+    playlistToDelete, askDelete, cancelDelete, confirmDelete,
   } = useLibraryViewModel();
 
   // The first grid item is always the "New playlist" card
@@ -41,7 +42,7 @@ export default function LibraryScreen() {
           item.isNew ? (
             <NewPlaylistCard onPress={openSheet} />
           ) : (
-            <PlaylistCard playlist={item} />
+            <PlaylistCard playlist={item} onDelete={() => askDelete(item)} />
           )
         }
       />
@@ -65,6 +66,24 @@ export default function LibraryScreen() {
               </TouchableOpacity>
               <TouchableOpacity style={styles.createButton} onPress={createPlaylist}>
                 <Text style={styles.createText}>Create</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Confirm deletion popup: open while a playlist is waiting to be deleted */}
+      <Modal visible={playlistToDelete !== null} transparent animationType="slide" onRequestClose={cancelDelete}>
+        <View style={styles.overlay}>
+          <View style={styles.sheet}>
+            <Text style={styles.sheetTitle}>Delete "{playlistToDelete?.name}"?</Text>
+            <Text style={styles.message}>This playlist will be removed from your library.</Text>
+            <View style={styles.buttonsRow}>
+              <TouchableOpacity style={styles.cancelButton} onPress={cancelDelete}>
+                <Text style={styles.cancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.deleteButton} onPress={confirmDelete}>
+                <Text style={styles.createText}>Delete</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -160,6 +179,17 @@ const styles = StyleSheet.create({
   },
   createButton: {
     backgroundColor: theme.accent,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 12,
+    marginLeft: 8,
+  },
+  message: {
+    color: theme.textSecondary,
+    fontSize: 15,
+  },
+  deleteButton: {
+    backgroundColor: '#C62828',
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 12,

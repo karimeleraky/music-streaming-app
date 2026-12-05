@@ -18,4 +18,11 @@ export const PlaylistRepository = {
     playlists = [playlist, ...playlists];
     return playlist;
   },
+
+  // Removes the playlist with this id. Returns true if one was removed.
+  remove(id) {
+    const before = playlists.length;
+    playlists = playlists.filter((playlist) => playlist.id !== id);
+    return playlists.length < before;
+  },
 };

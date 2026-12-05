@@ -1,12 +1,19 @@
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../utils/theme';
 
-export default function PlaylistCard({ playlist, onPress }) {
+export default function PlaylistCard({ playlist, onPress, onDelete }) {
   const label = playlist.songCount === 1 ? 'song' : 'songs';
 
   return (
     <TouchableOpacity style={styles.card} onPress={onPress}>
-      <Image source={{ uri: playlist.cover }} style={styles.cover} />
+      <View>
+        <Image source={{ uri: playlist.cover }} style={styles.cover} />
+        {/* Trash button on the top-right corner of the cover */}
+        <TouchableOpacity style={styles.deleteButton} onPress={onDelete}>
+          <Ionicons name="trash-outline" size={18} color={theme.onAccent} />
+        </TouchableOpacity>
+      </View>
       <Text style={styles.name} numberOfLines={1}>{playlist.name}</Text>
       <Text style={styles.count}>{playlist.songCount} {label}</Text>
     </TouchableOpacity>
@@ -35,6 +42,17 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     borderRadius: 20,
     backgroundColor: theme.surface,
+  },
+  deleteButton: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   name: {
     color: theme.text,

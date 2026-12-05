@@ -11,6 +11,7 @@ export default function useLibraryViewModel() {
   const [sheetVisible, setSheetVisible] = useState(false);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
+  const [playlistToDelete, setPlaylistToDelete] = useState(null); // null = popup closed
 
   const sortedPlaylists =
     sort === 'A-Z'
@@ -44,6 +45,22 @@ export default function useLibraryViewModel() {
     closeSheet();
   }
 
+  // Trash icon pressed: remember which playlist, this opens the confirm popup
+  function askDelete(playlist) {
+    setPlaylistToDelete(playlist);
+  }
+
+  function cancelDelete() {
+    setPlaylistToDelete(null);
+  }
+
+  // "Delete" pressed in the popup
+  function confirmDelete() {
+    PlaylistRepository.remove(playlistToDelete.id);
+    setPlaylists(PlaylistRepository.getAll());
+    setPlaylistToDelete(null);
+  }
+
   return {
     sorts: SORTS,
     sort,
@@ -56,5 +73,9 @@ export default function useLibraryViewModel() {
     changeName,
     error,
     createPlaylist,
+    playlistToDelete,
+    askDelete,
+    cancelDelete,
+    confirmDelete,
   };
 }

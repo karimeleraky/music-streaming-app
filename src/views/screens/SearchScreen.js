@@ -1,4 +1,4 @@
-import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
 import SongCard from '../components/SongCard';
 import GenreCard from '../components/GenreCard';
 import useSearchViewModel from '../../viewmodels/useSearchViewModel';
@@ -8,6 +8,7 @@ export default function SearchScreen({ navigation }) {
   const {
     query, setQuery, type, setType, types,
     genres, selectedGenre, toggleGenre, results, heading,
+    loading, error, retry,
   } = useSearchViewModel();
 
   return (
@@ -53,6 +54,27 @@ export default function SearchScreen({ navigation }) {
       />
 
       <Text style={styles.sectionTitle}>{heading}</Text>
+
+      {/* Loading state */}
+      {loading && (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={theme.accent} />
+          <Text style={styles.empty}>Loading music...</Text>
+        </View>
+      )}
+
+      {/* Error state */}
+      {!loading && error !== '' && (
+        <View style={styles.center}>
+          <Text style={styles.errorText}>{error}</Text>
+          <TouchableOpacity style={styles.retryButton} onPress={retry}>
+            <Text style={styles.retryText}>Try again</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Results (or "No songs found" when the list is empty) */}
+      {!loading && error === '' && (
       <FlatList
         data={results}
         keyExtractor={(song) => song.id}
@@ -66,6 +88,7 @@ export default function SearchScreen({ navigation }) {
         )}
         ListEmptyComponent={<Text style={styles.empty}>No songs found</Text>}
       />
+      )}
     </View>
   );
 }
@@ -127,6 +150,27 @@ const styles = StyleSheet.create({
   },
   gridRow: {
     justifyContent: 'space-between',
+  },
+  center: {
+    alignItems: 'center',
+    marginTop: 32,
+  },
+  errorText: {
+    color: '#C62828',
+    textAlign: 'center',
+    fontSize: 16,
+  },
+  retryButton: {
+    backgroundColor: theme.accent,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 12,
+    marginTop: 14,
+  },
+  retryText: {
+    color: theme.onAccent,
+    fontSize: 15,
+    fontWeight: '600',
   },
   empty: {
     color: theme.textMuted,

@@ -1,4 +1,4 @@
-import { View, Text, Image, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, Image, TouchableOpacity, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import SongItem from '../components/SongItem';
 import useArtistViewModel from '../../viewmodels/useArtistViewModel';
@@ -9,6 +9,7 @@ export default function ArtistScreen({ route, navigation }) {
   const {
     artist, songs, tabs, tab, setTab,
     following, toggleFollow, followersText,
+    loading, error, retry,
   } = useArtistViewModel(artistName);
 
   return (
@@ -47,8 +48,17 @@ export default function ArtistScreen({ route, navigation }) {
 
         {tab === 'Songs' && (
           <View style={styles.section}>
-            {songs.length === 0 && <Text style={styles.empty}>No songs yet</Text>}
-            {songs.map((song) => (
+            {loading && <ActivityIndicator size="large" color={theme.accent} style={styles.loader} />}
+            {!loading && error !== '' && (
+              <View style={styles.errorBox}>
+                <Text style={styles.errorText}>{error}</Text>
+                <TouchableOpacity style={styles.retryButton} onPress={retry}>
+                  <Text style={styles.retryText}>Try again</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            {!loading && error === '' && songs.length === 0 && <Text style={styles.empty}>No songs yet</Text>}
+            {!loading && songs.map((song) => (
               <SongItem key={song.id} song={song} />
             ))}
           </View>
@@ -78,6 +88,30 @@ export default function ArtistScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
+  loader: {
+    marginTop: 24,
+  },
+  errorBox: {
+    alignItems: 'center',
+    marginTop: 24,
+  },
+  errorText: {
+    color: '#C62828',
+    textAlign: 'center',
+    fontSize: 16,
+  },
+  retryButton: {
+    backgroundColor: theme.accent,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 12,
+    marginTop: 14,
+  },
+  retryText: {
+    color: theme.onAccent,
+    fontSize: 15,
+    fontWeight: '600',
+  },
   container: {
     flex: 1,
     backgroundColor: theme.background,

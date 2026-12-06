@@ -16,7 +16,8 @@ export default function SongItem({ song, onPress }) {
         <Text style={styles.title} numberOfLines={1}>{song.title}</Text>
         <Text style={styles.artist} numberOfLines={1}>{song.artist}</Text>
       </View>
-      <Text style={styles.duration}>{formatDuration(song.duration)}</Text>
+      {/* YouTube search results have no length (0), so hide it then */}
+      {song.duration > 0 && <Text style={styles.duration}>{formatDuration(song.duration)}</Text>}
     </TouchableOpacity>
   );
 }

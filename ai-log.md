@@ -65,3 +65,64 @@ Sections marked "TODO (me)" must be written in my own words.
 - **How I verified:** All 4 changed files parse without syntax errors. TODO (me) – ran `npx expo start --web`, deleted a playlist, checked Cancel keeps it and Delete removes it.
 - **Critical analysis:** TODO (me) – e.g. used a Modal instead of `Alert.alert` because Alert does not work in the web preview.
 - **Why I used AI:** TODO (me)
+
+
+---
+
+## Entry 6 – Google API: YouTube service
+- **Date:** 2026-12-06
+- **Feature / file:** Google API (YouTube Data API v3) – new file `src/services/youtubeApi.js`
+- **Prompt (verbatim):** TODO (me)
+- **AI output:** `searchMusicVideos(query, maxResults)` builds a `search` request (type=video, category 10 = Music) with the key from `.env` (`EXPO_PUBLIC_YOUTUBE_API_KEY`), calls it with `fetch`, and returns the raw `items`. Throws friendly errors for: missing key, no internet, 403 (quota/key problem), any other failed response.
+- **My changes:** None yet.
+- **How I verified:** File parses without errors. TODO (me) – test once the API key is added.
+- **Critical analysis:** TODO (me)
+- **Why I used AI:** TODO (me)
+
+---
+
+## Entry 7 – Google API: SongRepository uses YouTube
+- **Date:** 2026-12-06
+- **Feature / file:** `src/repositories/SongRepository.js`
+- **Prompt (verbatim):** TODO (me)
+- **AI output:** Repository now gets songs from `searchMusicVideos` instead of mock data. `toSong` converts each YouTube result into our Song model with `createSong` (videoId → id, title, channel name → artist, thumbnail → artwork, watch link → url); `decodeText` fixes HTML codes like `&#39;`. New async functions: `getTrendingSongs`, `searchByType(query, type)`, `getSongsByGenre`, `getSongsByArtist`. `getGenres` and `getArtist` stay local (YouTube has no followers/bio/albums). Removed `getAllSongs`.
+- **My changes:** None yet.
+- **How I verified:** File parses without errors. TODO (me) – test after ViewModels are updated and key is added.
+- **Critical analysis:** TODO (me) – e.g. search results have no album or duration; type filter is done by changing the search words.
+- **Why I used AI:** TODO (me)
+
+---
+
+## Entry 8 – Search ViewModel: load from YouTube with loading/error states
+- **Date:** 2026-12-06
+- **Feature / file:** `src/viewmodels/useSearchViewModel.js`
+- **Prompt (verbatim):** TODO (me)
+- **AI output:** Results are now state loaded inside `useEffect` whenever the text, type, genre or retry counter changes. `loadSongs` picks the request (typed text → `searchByType`, genre → `getSongsByGenre`, nothing → `getTrendingSongs`). Waits 600 ms after typing stops (`setTimeout`) so YouTube is not called on every letter (saves API quota). New `loading`, `error` and `retry()` for the screen; a `cancelled` flag ignores old responses if a newer search started. Removed the old local `matchesQuery` filter.
+- **My changes:** None yet.
+- **How I verified:** File parses without errors. TODO (me)
+- **Critical analysis:** TODO (me)
+- **Why I used AI:** TODO (me)
+
+---
+
+## Entry 9 – Search screen: loading, error and retry UI
+- **Date:** 2026-12-06
+- **Feature / file:** `src/views/screens/SearchScreen.js`
+- **Prompt (verbatim):** TODO (me)
+- **AI output:** Screen now shows one of three states: a spinner (`ActivityIndicator`) with "Loading music..." while `loading`; the error message in red with a "Try again" button (calls `retry`) when `error` is set; otherwise the results grid (still shows "No songs found" when empty). Added `center`, `errorText`, `retryButton`, `retryText` styles.
+- **My changes:** None yet.
+- **How I verified:** File parses without errors. TODO (me)
+- **Critical analysis:** TODO (me)
+- **Why I used AI:** TODO (me)
+
+---
+
+## Entry 10 – Artist page: songs from YouTube with loading/error states
+- **Date:** 2026-12-06
+- **Feature / file:** `src/viewmodels/useArtistViewModel.js`, `src/views/screens/ArtistScreen.js`, `src/views/components/SongItem.js`
+- **Prompt (verbatim):** TODO (me)
+- **AI output:** ViewModel loads the artist's songs with `SongRepository.getSongsByArtist` inside `useEffect` (same pattern as Search: `loading`, `error`, `retry`, `cancelled` flag). Followers/bio/albums still come from local data. Songs tab shows a spinner while loading, the error message + "Try again" on failure, "No songs yet" when empty. `SongItem` hides the duration when it is 0 (YouTube search results have no length).
+- **My changes:** None yet.
+- **How I verified:** Files parse without errors. TODO (me)
+- **Critical analysis:** TODO (me)
+- **Why I used AI:** TODO (me)

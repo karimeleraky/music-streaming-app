@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { SongRepository } from '../repositories/SongRepository';
 
 const TABS = ['Songs', 'Albums', 'About'];
@@ -21,14 +21,48 @@ export default function useArtistViewModel(artistName) {
   const [tab, setTab] = useState('Songs');
   const [following, setFollowing] = useState(false);
 
+  const [songs, setSongs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [retryCount, setRetryCount] = useState(0); // changing it loads the songs again
+
   const artist = SongRepository.getArtist(artistName) ?? UNKNOWN_ARTIST;
-  const songs = SongRepository.getSongsByArtist(artistName);
+
+  // Load the artist's songs from YouTube when the page opens (or on retry)
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      setLoading(true);
+      setError('');
+      try {
+        const result = await SongRepository.getSongsByArtist(artistName);
+        if (!cancelled) setSongs(result);
+      } catch (e) {
+        if (!cancelled) {
+          setSongs([]);
+          setError(e.message);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [artistName, retryCount]);
 
   // Following adds one to the follower count
   const followersText = formatFollowers(artist.followers + (following ? 1 : 0));
 
   function toggleFollow() {
     setFollowing(!following);
+  }
+
+  function retry() {
+    setRetryCount(retryCount + 1);
   }
 
   return {
@@ -40,5 +74,8 @@ export default function useArtistViewModel(artistName) {
     following,
     toggleFollow,
     followersText,
+    loading,
+    error,
+    retry,
   };
 }

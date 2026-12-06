@@ -126,3 +126,51 @@ Sections marked "TODO (me)" must be written in my own words.
 - **How I verified:** Files parse without errors. TODO (me)
 - **Critical analysis:** TODO (me)
 - **Why I used AI:** TODO (me)
+
+---
+
+## Entry 11 – Device feature: camera / gallery service
+- **Date:** 2026-12-06
+- **Feature / file:** Device feature (camera + photo gallery) – new file `src/services/imagePicker.js` (installed `expo-image-picker` 58.0.10 with `npx expo install`)
+- **Prompt (verbatim):** TODO (me)
+- **AI output:** `takePhoto()` asks for camera permission then opens the camera; `pickFromGallery()` asks for gallery permission then opens the photo library. Both use square cropping (`aspect: [1, 1]`, `quality: 0.7`), return the photo `uri` or `null` if cancelled, and throw a friendly error if permission is denied.
+- **My changes:** None yet.
+- **How I verified:** File parses without errors; checked function names against the installed library's type definitions. TODO (me)
+- **Critical analysis:** TODO (me)
+- **Why I used AI:** TODO (me)
+
+---
+
+## Entry 12 – Device feature: playlist can have a cover photo
+- **Date:** 2026-12-06
+- **Feature / file:** `src/models/Playlist.js`, `src/repositories/PlaylistRepository.js`
+- **Prompt (verbatim):** TODO (me)
+- **AI output:** `createPlaylist(name, coverUri = null)` uses the user's photo as `cover`, or the old default image when there is none (`??`). `PlaylistRepository.add(name, coverUri = null)` passes the photo to the model. Default value keeps old calls working.
+- **My changes:** None yet.
+- **How I verified:** `git diff` shows only these lines changed. TODO (me)
+- **Critical analysis:** TODO (me)
+- **Why I used AI:** TODO (me)
+
+---
+
+## Entry 13 – Device feature: Library ViewModel handles the cover photo
+- **Date:** 2026-12-06
+- **Feature / file:** `src/viewmodels/useLibraryViewModel.js`
+- **Prompt (verbatim):** TODO (me)
+- **AI output:** New state `coverUri`. `takeCoverPhoto()` / `pickCoverFromGallery()` both go through `chooseCover(openPicker)`, which awaits the picker, keeps the photo (ignores `null` = cancelled) and puts any error (e.g. permission denied) into the existing `error` message. `removeCover()` clears it; `closeSheet()` resets it; `createPlaylist` now passes `coverUri` to `PlaylistRepository.add`.
+- **My changes:** None yet.
+- **How I verified:** File parses without errors. TODO (me)
+- **Critical analysis:** TODO (me)
+- **Why I used AI:** TODO (me)
+
+---
+
+## Entry 14 – Device feature: camera/gallery buttons on the Library screen
+- **Date:** 2026-12-06
+- **Feature / file:** `src/views/screens/LibraryScreen.js`
+- **Prompt (verbatim):** TODO (me)
+- **AI output:** The "New playlist" sheet now has a cover row under the name input: a 72×72 preview (empty image icon, or the chosen photo with "Remove" which calls `removeCover`) and two buttons, "Take photo" (`takeCoverPhoto`) and "Choose from gallery" (`pickCoverFromGallery`), with Ionicons. Added the matching styles.
+- **My changes:** None yet.
+- **How I verified:** File parses without errors. TODO (me) – tested creating a playlist with a gallery photo in the browser / with the camera in Expo Go.
+- **Critical analysis:** TODO (me)
+- **Why I used AI:** TODO (me)

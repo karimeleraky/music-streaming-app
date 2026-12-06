@@ -1,4 +1,5 @@
-import { View, Text, TextInput, TouchableOpacity, FlatList, Modal, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, FlatList, Modal, Image, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import PlaylistCard, { NewPlaylistCard } from '../components/PlaylistCard';
 import useLibraryViewModel from '../../viewmodels/useLibraryViewModel';
 import { theme } from '../../utils/theme';
@@ -8,6 +9,7 @@ export default function LibraryScreen() {
     sorts, sort, setSort, playlists,
     sheetVisible, openSheet, closeSheet,
     name, changeName, error, createPlaylist,
+    coverUri, takeCoverPhoto, pickCoverFromGallery, removeCover,
     playlistToDelete, askDelete, cancelDelete, confirmDelete,
   } = useLibraryViewModel();
 
@@ -59,6 +61,30 @@ export default function LibraryScreen() {
               onChangeText={changeName}
               autoFocus
             />
+
+            {/* Cover photo: camera or gallery (device feature) */}
+            <View style={styles.coverRow}>
+              {coverUri !== null ? (
+                <TouchableOpacity onPress={removeCover}>
+                  <Image source={{ uri: coverUri }} style={styles.coverPreview} />
+                  <Text style={styles.removeText}>Remove</Text>
+                </TouchableOpacity>
+              ) : (
+                <View style={[styles.coverPreview, styles.coverEmpty]}>
+                  <Ionicons name="image-outline" size={26} color={theme.textMuted} />
+                </View>
+              )}
+              <View style={styles.coverButtons}>
+                <TouchableOpacity style={styles.coverButton} onPress={takeCoverPhoto}>
+                  <Ionicons name="camera-outline" size={18} color={theme.accent} />
+                  <Text style={styles.coverButtonText}>Take photo</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.coverButton} onPress={pickCoverFromGallery}>
+                  <Ionicons name="images-outline" size={18} color={theme.accent} />
+                  <Text style={styles.coverButtonText}>Choose from gallery</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
             {error !== '' && <Text style={styles.error}>{error}</Text>}
             <View style={styles.buttonsRow}>
               <TouchableOpacity style={styles.cancelButton} onPress={closeSheet}>
@@ -158,6 +184,42 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
+  },
+  coverRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 14,
+  },
+  coverPreview: {
+    width: 72,
+    height: 72,
+    borderRadius: 12,
+  },
+  coverEmpty: {
+    backgroundColor: theme.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  removeText: {
+    color: theme.textSecondary,
+    fontSize: 12,
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  coverButtons: {
+    flex: 1,
+    marginLeft: 14,
+  },
+  coverButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  coverButtonText: {
+    color: theme.accent,
+    fontSize: 15,
+    fontWeight: '600',
+    marginLeft: 8,
   },
   error: {
     color: '#C62828',

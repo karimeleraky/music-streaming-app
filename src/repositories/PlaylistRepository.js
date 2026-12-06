@@ -13,8 +13,8 @@ export const PlaylistRepository = {
     return [...playlists];
   },
 
-  add(name) {
-    const playlist = createPlaylist(name);
+  add(name, coverUri = null) {
+    const playlist = createPlaylist(name, coverUri);
     playlists = [playlist, ...playlists];
     return playlist;
   },

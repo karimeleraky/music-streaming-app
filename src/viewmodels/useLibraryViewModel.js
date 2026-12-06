@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PlaylistRepository } from '../repositories/PlaylistRepository';
 import { validatePlaylistName } from '../utils/validators';
+import { takePhoto, pickFromGallery } from '../services/imagePicker';
 
 const SORTS = ['Recent', 'A-Z'];
 
@@ -11,6 +12,7 @@ export default function useLibraryViewModel() {
   const [sheetVisible, setSheetVisible] = useState(false);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
+  const [coverUri, setCoverUri] = useState(null); // photo chosen for the new playlist
   const [playlistToDelete, setPlaylistToDelete] = useState(null); // null = popup closed
 
   const sortedPlaylists =
@@ -26,6 +28,29 @@ export default function useLibraryViewModel() {
     setSheetVisible(false);
     setName('');
     setError('');
+    setCoverUri(null);
+  }
+
+  // Shared by both buttons: open camera or gallery, keep the photo, show errors
+  async function chooseCover(openPicker) {
+    try {
+      const uri = await openPicker();
+      if (uri !== null) setCoverUri(uri); // null = user cancelled, keep the old one
+    } catch (e) {
+      setError(e.message); // e.g. permission denied
+    }
+  }
+
+  function takeCoverPhoto() {
+    chooseCover(takePhoto);
+  }
+
+  function pickCoverFromGallery() {
+    chooseCover(pickFromGallery);
+  }
+
+  function removeCover() {
+    setCoverUri(null);
   }
 
   // Typing clears the old error message
@@ -40,7 +65,7 @@ export default function useLibraryViewModel() {
       setError(message);
       return;
     }
-    PlaylistRepository.add(name);
+    PlaylistRepository.add(name, coverUri);
     setPlaylists(PlaylistRepository.getAll());
     closeSheet();
   }
@@ -73,6 +98,10 @@ export default function useLibraryViewModel() {
     changeName,
     error,
     createPlaylist,
+    coverUri,
+    takeCoverPhoto,
+    pickCoverFromGallery,
+    removeCover,
     playlistToDelete,
     askDelete,
     cancelDelete,

@@ -174,3 +174,15 @@ Sections marked "TODO (me)" must be written in my own words.
 - **How I verified:** File parses without errors. TODO (me) – tested creating a playlist with a gallery photo in the browser / with the camera in Expo Go.
 - **Critical analysis:** TODO (me)
 - **Why I used AI:** TODO (me)
+
+---
+
+## Entry 15 – Unit tests for the Library feature
+- **Date:** 2026-12-07
+- **Feature / file:** new file `src/tests/library.test.js`; `package.json` (`"test": "jest"`, `"jest": { "preset": "jest-expo" }`; installed `jest` and `jest-expo` with `npx expo install`)
+- **Prompt (verbatim):** TODO (me)
+- **AI output:** 4 Jest tests: `validatePlaylistName` rejects a name with only spaces, rejects a duplicate ignoring case ("gym" vs "Gym"), accepts a valid new name; `PlaylistRepository.remove` deletes the right playlist (returns true, list shrinks by one, id no longer present).
+- **My changes:** None yet.
+- **How I verified:** Ran `npm test` on my laptop: 1 test suite passed, 4 tests passed, 4 total (3.84 s).
+- **Critical analysis:** TODO (me)
+- **Why I used AI:** TODO (me)

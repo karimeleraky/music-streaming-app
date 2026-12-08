@@ -18,7 +18,18 @@
       }
     },
     "web": {
+<<<<<<< HEAD
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-audio",
+      "expo-sqlite"
+    ]
+=======
       "favicon": "./assets/favicon.png"
     }
+>>>>>>> origin/master
   }
 }
